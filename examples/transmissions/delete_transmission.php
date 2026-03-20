@@ -21,7 +21,7 @@ $promise = $sparky->transmissions->delete('?campaign_id=white_christmas');
 try {
     $response = $promise->wait();
     echo $response->getStatusCode()."\n";
-    print_r($response->getBody())."\n";
+    print_r($response->getBodyAsJson())."\n";
 } catch (\Exception $e) {
     echo $e->getCode()."\n";
     echo $e->getMessage()."\n";

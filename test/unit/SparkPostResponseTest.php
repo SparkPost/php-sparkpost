@@ -10,131 +10,151 @@ class SparkPostResponseTest extends TestCase
 {
     /** @var Mockery\MockInterface|\Psr\Http\Message\ResponseInterface */
     private $responseMock;
-    /** @var string */
-    private $returnValue;
 
     public function setUp(): void
     {
-        $this->returnValue = 'some_value_to_return';
         $this->responseMock = Mockery::mock('Psr\Http\Message\ResponseInterface');
     }
 
     public function testGetProtocolVersion()
     {
-        $this->responseMock->shouldReceive('getProtocolVersion')->andReturn($this->returnValue);
+        $this->responseMock->shouldReceive('getProtocolVersion')->andReturn('1.1');
         $sparkpostResponse = new SparkPostResponse($this->responseMock);
-        $this->assertEquals($this->responseMock->getProtocolVersion(), $sparkpostResponse->getProtocolVersion());
+        $this->assertEquals('1.1', $sparkpostResponse->getProtocolVersion());
     }
 
     public function testWithProtocolVersion()
     {
-        $param = 'protocol version';
+        $param = '2.0';
+        $newResponse = Mockery::mock('Psr\Http\Message\ResponseInterface');
 
-        $this->responseMock->shouldReceive('withProtocolVersion')->andReturn($this->returnValue);
+        $this->responseMock->shouldReceive('withProtocolVersion')->with($param)->andReturn($newResponse);
         $sparkpostResponse = new SparkPostResponse($this->responseMock);
-        $this->assertEquals($this->responseMock->withProtocolVersion($param), $sparkpostResponse->withProtocolVersion($param));
+        $this->assertSame($newResponse, $sparkpostResponse->withProtocolVersion($param));
     }
 
     public function testGetHeaders()
     {
-        $this->responseMock->shouldReceive('getHeaders')->andReturn($this->returnValue);
+        $headers = ['Content-Type' => ['application/json']];
+        $this->responseMock->shouldReceive('getHeaders')->andReturn($headers);
         $sparkpostResponse = new SparkPostResponse($this->responseMock);
-        $this->assertEquals($this->responseMock->getHeaders(), $sparkpostResponse->getHeaders());
+        $this->assertEquals($headers, $sparkpostResponse->getHeaders());
     }
 
     public function testHasHeader()
     {
-        $param = 'header';
+        $param = 'Content-Type';
 
-        $this->responseMock->shouldReceive('hasHeader')->andReturn($this->returnValue);
+        $this->responseMock->shouldReceive('hasHeader')->with($param)->andReturn(true);
         $sparkpostResponse = new SparkPostResponse($this->responseMock);
-        $this->assertEquals($this->responseMock->hasHeader($param), $sparkpostResponse->hasHeader($param));
+        $this->assertTrue($sparkpostResponse->hasHeader($param));
     }
 
     public function testGetHeader()
     {
-        $param = 'header';
+        $param = 'Content-Type';
 
-        $this->responseMock->shouldReceive('getHeader')->andReturn($this->returnValue);
+        $this->responseMock->shouldReceive('getHeader')->with($param)->andReturn(['application/json']);
         $sparkpostResponse = new SparkPostResponse($this->responseMock);
-        $this->assertEquals($this->responseMock->getHeader($param), $sparkpostResponse->getHeader($param));
+        $this->assertEquals(['application/json'], $sparkpostResponse->getHeader($param));
     }
 
     public function testGetHeaderLine()
     {
-        $param = 'header';
+        $param = 'Content-Type';
 
-        $this->responseMock->shouldReceive('getHeaderLine')->andReturn($this->returnValue);
+        $this->responseMock->shouldReceive('getHeaderLine')->with($param)->andReturn('application/json');
         $sparkpostResponse = new SparkPostResponse($this->responseMock);
-        $this->assertEquals($this->responseMock->getHeaderLine($param), $sparkpostResponse->getHeaderLine($param));
+        $this->assertEquals('application/json', $sparkpostResponse->getHeaderLine($param));
     }
 
     public function testWithHeader()
     {
-        $param = 'header';
-        $param2 = 'value';
+        $param = 'Content-Type';
+        $param2 = 'application/json';
+        $newResponse = Mockery::mock('Psr\Http\Message\ResponseInterface');
 
-        $this->responseMock->shouldReceive('withHeader')->andReturn($this->returnValue);
+        $this->responseMock->shouldReceive('withHeader')->with($param, $param2)->andReturn($newResponse);
         $sparkpostResponse = new SparkPostResponse($this->responseMock);
-        $this->assertEquals($this->responseMock->withHeader($param, $param2), $sparkpostResponse->withHeader($param, $param2));
+        $this->assertSame($newResponse, $sparkpostResponse->withHeader($param, $param2));
     }
 
     public function testWithAddedHeader()
     {
-        $param = 'header';
+        $param = 'X-Custom';
         $param2 = 'value';
+        $newResponse = Mockery::mock('Psr\Http\Message\ResponseInterface');
 
-        $this->responseMock->shouldReceive('withAddedHeader')->andReturn($this->returnValue);
+        $this->responseMock->shouldReceive('withAddedHeader')->with($param, $param2)->andReturn($newResponse);
         $sparkpostResponse = new SparkPostResponse($this->responseMock);
-        $this->assertEquals($this->responseMock->withAddedHeader($param, $param2), $sparkpostResponse->withAddedHeader($param, $param2));
+        $this->assertSame($newResponse, $sparkpostResponse->withAddedHeader($param, $param2));
     }
 
     public function testWithoutHeader()
     {
-        $param = 'header';
+        $param = 'Content-Type';
+        $newResponse = Mockery::mock('Psr\Http\Message\ResponseInterface');
 
-        $this->responseMock->shouldReceive('withoutHeader')->andReturn($this->returnValue);
+        $this->responseMock->shouldReceive('withoutHeader')->with($param)->andReturn($newResponse);
         $sparkpostResponse = new SparkPostResponse($this->responseMock);
-        $this->assertEquals($this->responseMock->withoutHeader($param), $sparkpostResponse->withoutHeader($param));
+        $this->assertSame($newResponse, $sparkpostResponse->withoutHeader($param));
     }
 
     public function testGetRequest()
     {
         $request = ['some' => 'request'];
-        $this->responseMock->shouldReceive('getRequest')->andReturn($request);
         $sparkpostResponse = new SparkPostResponse($this->responseMock, $request);
-        $this->assertEquals($sparkpostResponse->getRequest(), $request);
+        $this->assertEquals($request, $sparkpostResponse->getRequest());
     }
 
     public function testWithBody()
     {
         $param = Mockery::mock('Psr\Http\Message\StreamInterface');
+        $newResponse = Mockery::mock('Psr\Http\Message\ResponseInterface');
 
-        $this->responseMock->shouldReceive('withBody')->andReturn($this->returnValue);
+        $this->responseMock->shouldReceive('withBody')->with($param)->andReturn($newResponse);
         $sparkpostResponse = new SparkPostResponse($this->responseMock);
-        $this->assertEquals($this->responseMock->withBody($param), $sparkpostResponse->withBody($param));
+        $this->assertSame($newResponse, $sparkpostResponse->withBody($param));
+    }
+
+    public function testGetBody()
+    {
+        $streamMock = Mockery::mock('Psr\Http\Message\StreamInterface');
+        $this->responseMock->shouldReceive('getBody')->andReturn($streamMock);
+        $sparkpostResponse = new SparkPostResponse($this->responseMock);
+        $this->assertSame($streamMock, $sparkpostResponse->getBody());
+    }
+
+    public function testGetBodyAsJson()
+    {
+        $streamMock = Mockery::mock('Psr\Http\Message\StreamInterface');
+        $streamMock->shouldReceive('__toString')->andReturn('{"results":"yay"}');
+        $this->responseMock->shouldReceive('getBody')->andReturn($streamMock);
+        $sparkpostResponse = new SparkPostResponse($this->responseMock);
+        $this->assertEquals(['results' => 'yay'], $sparkpostResponse->getBodyAsJson());
     }
 
     public function testGetStatusCode()
     {
-        $this->responseMock->shouldReceive('getStatusCode')->andReturn($this->returnValue);
+        $this->responseMock->shouldReceive('getStatusCode')->andReturn(200);
         $sparkpostResponse = new SparkPostResponse($this->responseMock);
-        $this->assertEquals($this->responseMock->getStatusCode(), $sparkpostResponse->getStatusCode());
+        $this->assertEquals(200, $sparkpostResponse->getStatusCode());
     }
 
     public function testWithStatus()
     {
-        $param = 'status';
+        $param = 404;
+        $newResponse = Mockery::mock('Psr\Http\Message\ResponseInterface');
 
-        $this->responseMock->shouldReceive('withStatus')->andReturn($this->returnValue);
+        $this->responseMock->shouldReceive('withStatus')->with($param, '')->andReturn($newResponse);
         $sparkpostResponse = new SparkPostResponse($this->responseMock);
-        $this->assertEquals($this->responseMock->withStatus($param), $sparkpostResponse->withStatus($param));
+        $this->assertSame($newResponse, $sparkpostResponse->withStatus($param));
     }
 
     public function testGetReasonPhrase()
     {
-        $this->responseMock->shouldReceive('getReasonPhrase')->andReturn($this->returnValue);
+        $this->responseMock->shouldReceive('getReasonPhrase')->andReturn('OK');
         $sparkpostResponse = new SparkPostResponse($this->responseMock);
-        $this->assertEquals($this->responseMock->getReasonPhrase(), $sparkpostResponse->getReasonPhrase());
+        $this->assertEquals('OK', $sparkpostResponse->getReasonPhrase());
     }
 }

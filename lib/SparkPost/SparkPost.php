@@ -14,7 +14,7 @@ class SparkPost
     /**
      * @var string Library version, used for setting User-Agent
      */
-    private $version = '2.3.0';
+    private $version = '3.0.0';
 
     /**
      * @var ClientInterface (PSR-18) used to make requests
@@ -66,11 +66,11 @@ class SparkPost
     public function __construct(
         ClientInterface $httpClient,
         array $options,
-        RequestFactoryInterface $requestFactory,
-        StreamFactoryInterface $streamFactory
+        ?RequestFactoryInterface $requestFactory = null,
+        ?StreamFactoryInterface $streamFactory = null
     ) {
-        $this->requestFactory = $requestFactory;
-        $this->streamFactory  = $streamFactory;
+        $this->requestFactory = $requestFactory ?? new \GuzzleHttp\Psr7\HttpFactory();
+        $this->streamFactory  = $streamFactory ?? new \GuzzleHttp\Psr7\HttpFactory();
         $this->setOptions($options);
         $this->setHttpClient($httpClient);
         $this->setupEndpoints();
@@ -265,11 +265,6 @@ class SparkPost
      */
     public function setOptions(array $options)
     {
-        // If $options is actually just an API key string
-        if (is_string($options)) {
-            $options = ['key' => $options];
-        }
-
         // Validate API key
         if (!isset($this->options['key']) && (!isset($options['key']) || !trim($options['key']))) {
             throw new Exception('You must provide an API key');

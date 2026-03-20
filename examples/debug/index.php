@@ -31,7 +31,7 @@ try {
 
     echo "Response:\n";
     echo $response->getStatusCode()."\n";
-    print_r($response->getBody())."\n";
+    print_r($response->getBodyAsJson())."\n";
 } catch (\Exception $e) {
     echo "Request:\n";
     print_r($e->getRequest());
